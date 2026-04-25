@@ -1,97 +1,118 @@
-# KEYSTONEDB
-Database Management Systems Laboratory(CS39202) Term Project
+Here’s the **clean, ready-to-copy README.md code** (GitHub-friendly Markdown):
 
+---
 
-  
-![keystoneDB.png](./docs/images/keystoneDB_Demo.png)
+````markdown
+# 🔷 KeystoneDB  
+**Database Management Systems Laboratory (CS39202) – Term Project**
 
-## Project Demo
-[Demo Video](https://drive.google.com/file/d/1m0a_JIVV1QeOkWNqVFGoFg9BhUIKFUB8/view?usp=sharing)
+![KeystoneDB Demo](./docs/images/keystoneDB_Demo.png)
 
-## Build
+---
 
-### Ubuntu 22.04
+## 📌 Overview
+**KeystoneDB** is a lightweight SQL database engine built from scratch, designed to demonstrate core database concepts such as parsing, query execution, and persistent storage using an **LSM-tree-based key-value store**.
 
-To get the third party dependencies(via source code), run:
+It supports a subset of SQL with expression evaluation, constraints, and multi-table queries.
 
-```shell
-git submodule init
-git submodule update
-```
+---
 
-Install the following libraries on your computer
-Ubuntu
-```shell
-# required by rocksdb
-sudo apt-get install libgflags-dev libzstd-dev libsnappy-dev zlib1g-dev libbz2-dev liblz4-dev
-# required by protobuf
-sudo apt-get install libprotobuf-dev protobuf-compiler
-# required by flex and bison
-sudo apt-get install flex bison
+## 🎥 Demo
+👉 [Watch Demo Video](https://drive.google.com/file/d/1m0a_JIVV1QeOkWNqVFGoFg9BhUIKFUB8/view?usp=sharing)
 
-```
-### Arch Linux
-```shell
-# Required by RocksDB
-sudo pacman -S gflags zstd snappy zlib bzip2 lz4 liburing-dev
+---
 
-# Required by Protobuf
-sudo pacman -S protobuf
+## ⚙️ Features
 
-# Required by flex and bison
-sudo pacman -S flex bison
+- ✅ Nested expression evaluation  
+- ✅ SQL comments support  
+- ✅ `NOT NULL` column constraints  
+- ✅ Supported data types: `INT`, `FLOAT`, `CHAR(N)`  
+- ✅ Multi-line SQL input  
+- ✅ Execute SQL files  
+- ✅ Interactive shell with:
+  - Line editing  
+  - Command history  
+- ✅ Multi-table `SELECT` queries  
+- ✅ Persistent storage (LSM-tree via RocksDB)
 
-```
-If on compiling the GRPC library gives error you need to recompile the [db.proto](./common/codec/db.proto)
-with 
-```shell
-protoc --cpp_out=./ common/codec/db.proto
-```
-Then recompile the database again.
+---
 
-This code was tested on **Arch Linux**. 
-If you are running on **Ubuntu** there can be an error that **abseil error** comes.
-For this you need to comment the line **153 and 154** in the [CMakeLists.txt](./CMakeLists.txt).
-
-## Features
-
-* Expression evaluation(Nested)
-* SQL comment
-* `NOT NULL` column constraint
-* Datatype: `INT`, `FLOAT`, `CHAR(N)`
-* Multi-line support
-* sql file execution
-* Line editing and sql history
-* Select multiple tables
-* Based on persistent key-value storage(built upon LSM-Tree)
-
-## Supported SQL (Example)
+## 🧱 Supported SQL (Examples)
 
 ```sql
 CREATE DATABASE example;
 USE example;
+
 CREATE TABLE user (id int);
 SHOW TABLES;
+
 INSERT INTO user (id NOT NULL) VALUES (1);
-SELECT id from user WHERE id = 42;
-UPDATE user SET id=1 WHERE id=42;
-DELETE FROM user WHERE id=42;
-SELECT * from user where id=(1+2*2+(id=id)+id^id+id) AND id = id%2 AND id IS NOT NULL;
-select * from t1  where id is not null;
+
+SELECT id FROM user WHERE id = 42;
+
+UPDATE user SET id = 1 WHERE id = 42;
+
+DELETE FROM user WHERE id = 42;
+
+SELECT * FROM user 
+WHERE id = (1 + 2*2 + (id=id) + id^id + id)
+  AND id = id % 2 
+  AND id IS NOT NULL;
+
 DROP TABLE user;
-exit; -- keyword used to exit from the database
+
+exit; -- exit database shell
+````
+
+📄 More examples: [`test/test.sql`](./test/test.sql)
+
+---
+
+## 🛠️ Build Instructions
+
+### 🔹 Step 1: Clone Dependencies
+
+```bash
+git submodule init
+git submodule update
 ```
 
-More details in [test.sql](./test/test.sql):
+---
 
-```sql
-use test;
-select * from test.table1,table1;-- duplicated table (It is correctly checked)
+### 🔹 Step 2: Install Dependencies
+
+#### 🐧 Ubuntu 22.04
+
+```bash
+# RocksDB dependencies
+sudo apt-get install libgflags-dev libzstd-dev libsnappy-dev zlib1g-dev libbz2-dev liblz4-dev
+
+# Protobuf
+sudo apt-get install libprotobuf-dev protobuf-compiler
+
+# Flex & Bison
+sudo apt-get install flex bison
 ```
 
-## Build
+#### 🐧 Arch Linux
 
-```shell
+```bash
+# RocksDB dependencies
+sudo pacman -S gflags zstd snappy zlib bzip2 lz4 liburing-dev
+
+# Protobuf
+sudo pacman -S protobuf
+
+# Flex & Bison
+sudo pacman -S flex bison
+```
+
+---
+
+### 🔹 Step 3: Build Project
+
+```bash
 mkdir build
 cd build
 
@@ -99,27 +120,109 @@ cmake ..
 make -j4
 ```
 
-On building it the libfort library might gives an error with `cmake ..` commands due the libfort cmake version specified. IF you update the libfort Cmake Version then the code does not compile. A fix to that is  to run the command `cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..`  in the build directory first then run `cmake ..` and then `make -j4`.
+---
 
-## Project Structure
+## ⚠️ Known Issues & Fixes
 
-| File                 | Description                                         |
-|----------------------|-----------------------------------------------------|
-| include/*            | all the header files                                |
-| sql/*                | intermediate representation(IR) for SQL             |
-| executor/*           | execute SQL IR                                      |
-| executor/processor/* | processor for SQL expression(visitor pattern)       |
-| parser/sql.l         | lexical analysis for SQL(flex)                      |
-| parser/sql.y         | syntax analysis for SQL(bison)                      |
-| third_party/*        | third party dependencies, e.g., googletest, rocksdb |
-| test/*               | unit test                                           |
-| docs/*               | documentation for the project                       |
+### 🔸 GRPC Compilation Error
 
-## Run
+Recompile protobuf file:
 
-Start keystoneDB interactive shell (interactive mode)
+```bash
+protoc --cpp_out=./ common/codec/db.proto
+```
 
-```shell
-# Assuming you are in build directory
+---
+
+### 🔸 Ubuntu Abseil Error
+
+Comment out **lines 153–154** in:
+
+```
+CMakeLists.txt
+```
+
+---
+
+### 🔸 libfort CMake Error
+
+Run:
+
+```bash
+cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..
+cmake ..
+make -j4
+```
+
+---
+
+## 🚀 Run the Database
+
+```bash
 ./build/keystoneDB
+```
+
+Starts the interactive SQL shell.
+
+---
+
+## 📁 Project Structure
+
+| Directory/File        | Description                                  |
+| --------------------- | -------------------------------------------- |
+| `include/`            | Header files                                 |
+| `sql/`                | SQL intermediate representation (IR)         |
+| `executor/`           | Query execution engine                       |
+| `executor/processor/` | Expression processor (visitor pattern)       |
+| `parser/sql.l`        | Lexer (Flex)                                 |
+| `parser/sql.y`        | Parser (Bison)                               |
+| `third_party/`        | External dependencies (RocksDB, gtest, etc.) |
+| `test/`               | Unit tests                                   |
+| `docs/`               | Project documentation                        |
+
+---
+
+## 🧠 Design Highlights
+
+* Custom SQL parser using Flex & Bison
+* Visitor pattern for expression evaluation
+* LSM-tree storage via RocksDB
+* Modular pipeline:
+  `Parser → IR → Executor → Storage`
+
+---
+
+## 📌 Notes
+
+* Tested primarily on **Arch Linux**
+* Ubuntu supported with minor fixes
+* Built for learning purposes (not production-ready)
+
+---
+
+## ✨ Future Improvements
+
+* Indexing support
+* Join optimization
+* Transaction support (ACID)
+* Query planner & optimizer
+* Extended SQL support
+
+---
+
+## 📜 License
+
+This project is developed for academic purposes.
+
+```
+
+---
+
+If you want next-level polish, I can add:
+- GitHub badges (build, stars, license)
+- Screenshots section
+- Architecture diagram  
+- Contribution guidelines  
+
+Just tell me 👍
 ```
