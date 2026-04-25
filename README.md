@@ -1,19 +1,19 @@
-Here’s the **clean, ready-to-copy README.md code** (GitHub-friendly Markdown):
-
----
-
-````markdown
 # 🔷 KeystoneDB  
-**Database Management Systems Laboratory (CS39202) – Term Project**
+### Database Management Systems Laboratory (CS39202) – Term Project
 
 ![KeystoneDB Demo](./docs/images/keystoneDB_Demo.png)
 
 ---
 
 ## 📌 Overview
-**KeystoneDB** is a lightweight SQL database engine built from scratch, designed to demonstrate core database concepts such as parsing, query execution, and persistent storage using an **LSM-tree-based key-value store**.
+**KeystoneDB** is a lightweight SQL database engine built from scratch to demonstrate core database system concepts such as:
 
-It supports a subset of SQL with expression evaluation, constraints, and multi-table queries.
+- SQL parsing  
+- Query execution  
+- Expression evaluation  
+- Persistent storage using an **LSM-tree-based key-value store (RocksDB)**  
+
+It supports a subset of SQL and provides an interactive shell for executing queries.
 
 ---
 
@@ -25,94 +25,106 @@ It supports a subset of SQL with expression evaluation, constraints, and multi-t
 ## ⚙️ Features
 
 - ✅ Nested expression evaluation  
-- ✅ SQL comments support  
-- ✅ `NOT NULL` column constraints  
-- ✅ Supported data types: `INT`, `FLOAT`, `CHAR(N)`  
+- ✅ SQL comment support  
+- ✅ `NOT NULL` column constraint  
+- ✅ Supported data types:
+  - `INT`
+  - `FLOAT`
+  - `CHAR(N)`
 - ✅ Multi-line SQL input  
-- ✅ Execute SQL files  
-- ✅ Interactive shell with:
+- ✅ SQL file execution  
+- ✅ Interactive shell:
   - Line editing  
   - Command history  
 - ✅ Multi-table `SELECT` queries  
-- ✅ Persistent storage (LSM-tree via RocksDB)
+- ✅ Persistent storage using LSM-tree (RocksDB)
 
 ---
 
-## 🧱 Supported SQL (Examples)
+## Build
 
-```sql
-CREATE DATABASE example;
-USE example;
+### Ubuntu 22.04
 
-CREATE TABLE user (id int);
-SHOW TABLES;
+To get the third party dependencies(via source code), run:
 
-INSERT INTO user (id NOT NULL) VALUES (1);
-
-SELECT id FROM user WHERE id = 42;
-
-UPDATE user SET id = 1 WHERE id = 42;
-
-DELETE FROM user WHERE id = 42;
-
-SELECT * FROM user 
-WHERE id = (1 + 2*2 + (id=id) + id^id + id)
-  AND id = id % 2 
-  AND id IS NOT NULL;
-
-DROP TABLE user;
-
-exit; -- exit database shell
-````
-
-📄 More examples: [`test/test.sql`](./test/test.sql)
-
----
-
-## 🛠️ Build Instructions
-
-### 🔹 Step 1: Clone Dependencies
-
-```bash
+```shell
 git submodule init
 git submodule update
 ```
 
----
-
-### 🔹 Step 2: Install Dependencies
-
-#### 🐧 Ubuntu 22.04
-
-```bash
-# RocksDB dependencies
+Install the following libraries on your computer
+Ubuntu
+```shell
+# required by rocksdb
 sudo apt-get install libgflags-dev libzstd-dev libsnappy-dev zlib1g-dev libbz2-dev liblz4-dev
-
-# Protobuf
+# required by protobuf
 sudo apt-get install libprotobuf-dev protobuf-compiler
-
-# Flex & Bison
+# required by flex and bison
 sudo apt-get install flex bison
+
 ```
-
-#### 🐧 Arch Linux
-
-```bash
-# RocksDB dependencies
+### Arch Linux
+```shell
+# Required by RocksDB
 sudo pacman -S gflags zstd snappy zlib bzip2 lz4 liburing-dev
 
-# Protobuf
+# Required by Protobuf
 sudo pacman -S protobuf
 
-# Flex & Bison
+# Required by flex and bison
 sudo pacman -S flex bison
+
+```
+If on compiling the GRPC library gives error you need to recompile the [db.proto](./common/codec/db.proto)
+with 
+```shell
+protoc --cpp_out=./ common/codec/db.proto
+```
+Then recompile the database again.
+
+This code was tested on **Arch Linux**. 
+If you are running on **Ubuntu** there can be an error that **abseil error** comes.
+For this you need to comment the line **153 and 154** in the [CMakeLists.txt](./CMakeLists.txt).
+
+## Features
+
+* Expression evaluation(Nested)
+* SQL comment
+* `NOT NULL` column constraint
+* Datatype: `INT`, `FLOAT`, `CHAR(N)`
+* Multi-line support
+* sql file execution
+* Line editing and sql history
+* Select multiple tables
+* Based on persistent key-value storage(built upon LSM-Tree)
+
+## Supported SQL (Example)
+
+```sql
+CREATE DATABASE example;
+USE example;
+CREATE TABLE user (id int);
+SHOW TABLES;
+INSERT INTO user (id NOT NULL) VALUES (1);
+SELECT id from user WHERE id = 42;
+UPDATE user SET id=1 WHERE id=42;
+DELETE FROM user WHERE id=42;
+SELECT * from user where id=(1+2*2+(id=id)+id^id+id) AND id = id%2 AND id IS NOT NULL;
+select * from t1  where id is not null;
+DROP TABLE user;
+exit; -- keyword used to exit from the database
 ```
 
----
+More details in [test.sql](./test/test.sql):
 
-### 🔹 Step 3: Build Project
+```sql
+use test;
+select * from test.table1,table1;-- duplicated table (It is correctly checked)
+```
 
-```bash
+## Build
+
+```shell
 mkdir build
 cd build
 
@@ -120,109 +132,27 @@ cmake ..
 make -j4
 ```
 
----
+On building it the libfort library might gives an error with `cmake ..` commands due the libfort cmake version specified. IF you update the libfort Cmake Version then the code does not compile. A fix to that is  to run the command `cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..`  in the build directory first then run `cmake ..` and then `make -j4`.
 
-## ⚠️ Known Issues & Fixes
+## Project Structure
 
-### 🔸 GRPC Compilation Error
+| File                 | Description                                         |
+|----------------------|-----------------------------------------------------|
+| include/*            | all the header files                                |
+| sql/*                | intermediate representation(IR) for SQL             |
+| executor/*           | execute SQL IR                                      |
+| executor/processor/* | processor for SQL expression(visitor pattern)       |
+| parser/sql.l         | lexical analysis for SQL(flex)                      |
+| parser/sql.y         | syntax analysis for SQL(bison)                      |
+| third_party/*        | third party dependencies, e.g., googletest, rocksdb |
+| test/*               | unit test                                           |
+| docs/*               | documentation for the project                       |
 
-Recompile protobuf file:
+## Run
 
-```bash
-protoc --cpp_out=./ common/codec/db.proto
-```
+Start keystoneDB interactive shell (interactive mode)
 
----
-
-### 🔸 Ubuntu Abseil Error
-
-Comment out **lines 153–154** in:
-
-```
-CMakeLists.txt
-```
-
----
-
-### 🔸 libfort CMake Error
-
-Run:
-
-```bash
-cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ..
-cmake ..
-make -j4
-```
-
----
-
-## 🚀 Run the Database
-
-```bash
+```shell
+# Assuming you are in build directory
 ./build/keystoneDB
-```
-
-Starts the interactive SQL shell.
-
----
-
-## 📁 Project Structure
-
-| Directory/File        | Description                                  |
-| --------------------- | -------------------------------------------- |
-| `include/`            | Header files                                 |
-| `sql/`                | SQL intermediate representation (IR)         |
-| `executor/`           | Query execution engine                       |
-| `executor/processor/` | Expression processor (visitor pattern)       |
-| `parser/sql.l`        | Lexer (Flex)                                 |
-| `parser/sql.y`        | Parser (Bison)                               |
-| `third_party/`        | External dependencies (RocksDB, gtest, etc.) |
-| `test/`               | Unit tests                                   |
-| `docs/`               | Project documentation                        |
-
----
-
-## 🧠 Design Highlights
-
-* Custom SQL parser using Flex & Bison
-* Visitor pattern for expression evaluation
-* LSM-tree storage via RocksDB
-* Modular pipeline:
-  `Parser → IR → Executor → Storage`
-
----
-
-## 📌 Notes
-
-* Tested primarily on **Arch Linux**
-* Ubuntu supported with minor fixes
-* Built for learning purposes (not production-ready)
-
----
-
-## ✨ Future Improvements
-
-* Indexing support
-* Join optimization
-* Transaction support (ACID)
-* Query planner & optimizer
-* Extended SQL support
-
----
-
-## 📜 License
-
-This project is developed for academic purposes.
-
-```
-
----
-
-If you want next-level polish, I can add:
-- GitHub badges (build, stars, license)
-- Screenshots section
-- Architecture diagram  
-- Contribution guidelines  
-
-Just tell me 👍
 ```
